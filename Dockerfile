@@ -1,4 +1,4 @@
-FROM node:26-alpine AS builder
+FROM node:26.15.1-alpine AS builder
 
 WORKDIR /app
 
@@ -18,7 +18,7 @@ RUN npm run build
 RUN npm prune --omit=dev
 
 # Production stage
-FROM node:26-alpine
+FROM node:26.15.1-alpine
 
 WORKDIR /app
 
