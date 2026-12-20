@@ -135,6 +135,7 @@ export function createHttpServer() {
       res.end(JSON.stringify({
         status: 'healthy',
         service: 'immybot-mcp',
+        version: process.env.GDS_VERSION || 'dev',
         timestamp: new Date().toISOString(),
       }));
     } else {
