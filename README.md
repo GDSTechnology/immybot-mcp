@@ -1,6 +1,8 @@
-# @wyre-ai/immybot-mcp
+# immybot-mcp (GDS Technology fork)
 
 MCP server for ImmyBot - Windows endpoint management and software deployment automation.
+
+> **GDS Technology fork.** Forked from [WYRE-AI/immybot-mcp](https://github.com/WYRE-AI/immybot-mcp) and built into our own image, `ghcr.io/gdstechnology/immybot-mcp`. The ImmyBot client library is vendored in `packages/node-immybot` (from [GDSTechnology/node-immybot](https://github.com/GDSTechnology/node-immybot)), so builds need only the public npm registry. See [CHANGELOG.GDS.md](CHANGELOG.GDS.md) for every divergence from upstream.
 
 ## Features
 
@@ -156,6 +158,14 @@ await callTool('immybot_maintenance_sessions_start', {
 | `MCP_TRANSPORT` | `stdio` | Transport mode (`http` or `stdio`) |
 | `MCP_HTTP_PORT` | `8080` | HTTP server port |
 | `LOG_LEVEL` | `info` | Logging level (`debug`, `info`, `warn`, `error`) |
+| `CONDUIT_S2S_SECRET` | unset | When set, every `/mcp` request must carry a valid `X-Gateway-S2S` signature. When unset, nothing is enforced and one warning is logged at startup. |
+
+### Service-to-service auth (GDS)
+
+S2S enforcement is conditional:
+
+- **`CONDUIT_S2S_SECRET` set:** `X-Gateway-S2S` is enforced exactly as upstream does (401 without a valid signature).
+- **`CONDUIT_S2S_SECRET` unset:** no enforcement, and a warning at startup. This is how GDS runs it on kvm1, because its callers (n8n and the OpenAI tunnel-client) cannot sign requests. There it runs with `AUTH_MODE=env` (credentials from the `IMMYBOT_*` variables), listens on all interfaces inside the container, and the port is published on the host's `127.0.0.1` only. Never publish the port beyond localhost without the secret.
 
 ### Direct Mode (CLI)
 
@@ -226,9 +236,9 @@ Common error types:
 ### Build from Source
 
 ```bash
-git clone https://github.com/WYRE-AI/immybot-mcp.git
+git clone https://github.com/GDSTechnology/immybot-mcp.git
 cd immybot-mcp
-npm install
+npm ci          # public registry only; the ImmyBot client is a workspace package
 npm run build
 npm start
 ```
@@ -241,8 +251,11 @@ npm test
 
 ### Docker Build
 
+GDS images are built with `scripts/build-image.sh` (linux/amd64, tagged `:<version>` and `:<short-sha>`, refuses a dirty tree). No registry token is needed:
+
 ```bash
-docker build -t immybot-mcp --build-arg NODE_AUTH_TOKEN=$GITHUB_TOKEN .
+scripts/build-image.sh            # ghcr.io/gdstechnology/immybot-mcp:<version>
+docker build -t immybot-mcp .     # plain build
 ```
 
 ## Support

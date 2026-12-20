@@ -15,7 +15,7 @@ const mocks = vi.hoisted(() => {
   return { FakeImmyBotClient, instances };
 });
 
-vi.mock('@wyre-ai/node-immybot', () => ({
+vi.mock('@gdstechnology/node-immybot', () => ({
   ImmyBotClient: mocks.FakeImmyBotClient,
 }));
 

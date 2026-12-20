@@ -1,17 +1,22 @@
 {
-  "name": "@wyre-ai/immybot-mcp",
+  "name": "@gdstechnology/immybot-mcp",
   "version": "1.2.8",
+  "private": true,
   "description": "MCP server for ImmyBot - Windows endpoint management and software deployment automation",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "build": "tsup",
+    "build": "npm run build:lib && tsup",
     "dev": "tsup --watch",
     "start": "node dist/index.js",
-    "test": "vitest run",
+    "test": "npm run build:lib && vitest run && npm test -w @gdstechnology/node-immybot",
     "test:watch": "vitest",
-    "lint": "tsc --noEmit"
+    "lint": "npm run build:lib && tsc --noEmit && npm run lint -w @gdstechnology/node-immybot",
+    "build:lib": "npm run build -w @gdstechnology/node-immybot"
   },
   "keywords": [
     "mcp",
@@ -22,15 +27,15 @@
     "endpoint-management",
     "software-deployment"
   ],
-  "author": "WYRE Technology",
+  "author": "WYRE Technology (original); GDS Technology (fork)",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/WYRE-AI/immybot-mcp.git"
+    "url": "https://github.com/GDSTechnology/immybot-mcp.git"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
-    "@wyre-ai/node-immybot": "^1.0.0"
+    "@gdstechnology/node-immybot": "file:packages/node-immybot"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",

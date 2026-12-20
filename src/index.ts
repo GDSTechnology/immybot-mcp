@@ -11,6 +11,7 @@ import { createMcpServer } from './server.js';
 import { createHttpServer } from './http.js';
 import { logger } from './utils/logger.js';
 import { testConnection } from './utils/client.js';
+import { S2S_DISABLED_WARNING } from './s2s-verify.js';
 
 async function main() {
   const transport = process.env.MCP_TRANSPORT || 'stdio';
@@ -29,6 +30,15 @@ async function main() {
 
     httpServer.listen(port, () => {
       logger.info('HTTP server listening', { port, endpoint: `/mcp` });
+      // GDS (CHANGELOG.GDS.md): S2S enforcement is conditional on
+      // CONDUIT_S2S_SECRET (see http.ts). kvm1 leaves it unset because n8n and
+      // the OpenAI tunnel-client cannot sign X-Gateway-S2S, and publishes the
+      // port on the host's 127.0.0.1 only. Say so once, never silently.
+      if (process.env.CONDUIT_S2S_SECRET) {
+        logger.info('S2S: X-Gateway-S2S enforced on /mcp');
+      } else {
+        logger.warn(S2S_DISABLED_WARNING);
+      }
     });
 
     // Graceful shutdown

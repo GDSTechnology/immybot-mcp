@@ -24,6 +24,15 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 /** Request header carrying the S2S proof. Node lowercases incoming header names. */
 export const S2S_HEADER = "x-gateway-s2s";
 
+/**
+ * GDS: logged once at startup when CONDUIT_S2S_SECRET is unset (kvm1 layout,
+ * where n8n and the OpenAI tunnel-client cannot sign requests). See
+ * CHANGELOG.GDS.md.
+ */
+export const S2S_DISABLED_WARNING =
+  'CONDUIT_S2S_SECRET is not set: X-Gateway-S2S is NOT enforced and /mcp accepts unsigned requests. ' +
+  'Publish this port on localhost only (GDS kvm1 layout) or set CONDUIT_S2S_SECRET to require gateway-signed requests.';
+
 const HEADER_VALUE_RE = /^t=(\d{1,15}),v1=([0-9a-f]{64})$/;
 
 export function verifyS2sHeader(
